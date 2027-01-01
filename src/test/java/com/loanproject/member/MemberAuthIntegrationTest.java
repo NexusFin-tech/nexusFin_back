@@ -73,6 +73,23 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("로그인 시간 초기화: 새 토큰을 발급하고, 토큰이 없거나 정상 회원이 아니면 401")
+    void extend() throws Exception {
+        signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
+        String memberId = String.valueOf(memberRepository.findByLoginId(LOGIN_ID).orElseThrow().getId());
+
+        mockMvc.perform(post("/api/auth/extend").with(jwt().jwt(token -> token.subject(memberId))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.accessToken").isNotEmpty())
+                .andExpect(jsonPath("$.expiresIn").value(10800));
+        expectError(mockMvc.perform(post("/api/auth/extend")), 401, "UNAUTHORIZED");
+
+        jdbcTemplate.update("UPDATE users SET status = '99' WHERE no = ?", Long.valueOf(memberId));
+        expectError(mockMvc.perform(post("/api/auth/extend").with(jwt().jwt(token -> token.subject(memberId)))),
+                401, "UNAUTHORIZED");
+    }
+
+    @Test
     @DisplayName("아이디 중복이면 409")
     void signupDuplicateLoginId() throws Exception {
         signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());

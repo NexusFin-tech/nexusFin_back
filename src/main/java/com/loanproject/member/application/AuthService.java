@@ -36,6 +36,18 @@ public class AuthService {
         if (member == null || !passwordMatches || !member.isNormal()) {
             throw new BusinessException(ErrorCode.LOGIN_FAILED);
         }
+        return issue(member);
+    }
+
+    /** 그 사이 삭제되거나 정상이 아니게 된 회원은 연장하지 않는다. */
+    public LoginResponse extend(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .filter(Member::isNormal)
+                .orElseThrow(() -> new BusinessException(ErrorCode.UNAUTHORIZED));
+        return issue(member);
+    }
+
+    private LoginResponse issue(Member member) {
         return new LoginResponse(
                 jwtProvider.createAccessToken(member.getId()),
                 "Bearer",

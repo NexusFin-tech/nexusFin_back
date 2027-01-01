@@ -19,4 +19,4 @@ spring:
 jwt:
   secret: ${JWT_SECRET}
   issuer: nexusfin-back
-  access-token-expiration: 30m
+  access-token-expiration: 3h

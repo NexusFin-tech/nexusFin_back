@@ -66,11 +66,12 @@ public class MemberService {
 
     private static RuntimeException toDuplicateException(DataIntegrityViolationException e) {
         if (e.getCause() instanceof ConstraintViolationException violation && violation.getConstraintName() != null) {
-            String constraint = violation.getConstraintName();
-            if (constraint.contains("uk_member_login_id")) {
+            // Oracle 은 제약조건 이름을 대문자로 돌려준다.
+            String constraint = violation.getConstraintName().toLowerCase(Locale.ROOT);
+            if (constraint.contains("uk_users_login_id")) {
                 return new BusinessException(ErrorCode.DUPLICATE_LOGIN_ID);
             }
-            if (constraint.contains("uk_member_email")) {
+            if (constraint.contains("uk_users_email")) {
                 return new BusinessException(ErrorCode.DUPLICATE_EMAIL);
             }
         }

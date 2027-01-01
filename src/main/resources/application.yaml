@@ -5,9 +5,12 @@ spring:
     # 로컬 실행용. 배포 환경에서는 .env 없이 환경변수로 주입한다.
     import: "optional:file:.env[.properties]"
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/loan}
-    username: ${DB_USERNAME:loan}
+    url: ${DB_URL:jdbc:oracle:thin:@nexusfin_low?TNS_ADMIN=C:/wallet/Wallet_nexusfin}
+    username: ${DB_USERNAME:nexusfin}
     password: ${DB_PASSWORD}
+    hikari:
+      # 공용 DB 의 동시 접속이 30개로 제한돼 있어 한 대당 연결 수를 줄인다. (기본값 10)
+      maximum-pool-size: 3
   jpa:
     open-in-view: false
     hibernate:

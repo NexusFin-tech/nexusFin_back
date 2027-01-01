@@ -38,3 +38,27 @@ out/
 
 ### Secrets ###
 .env
+.env.*
+!.env.example
+
+# Oracle DB Wallet (접속 인증 파일)
+[Ww]allet*/
+[Ww]allet*.zip
+cwallet.sso
+ewallet.*
+tnsnames.ora
+sqlnet.ora
+ojdbc.properties
+*.jks
+*.p12
+*.pem
+
+### Logs ###
+*.log
+logs/
+hs_err_pid*
+
+### OS ###
+.DS_Store
+Thumbs.db
+Desktop.ini

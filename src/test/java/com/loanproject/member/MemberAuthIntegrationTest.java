@@ -151,7 +151,7 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     @DisplayName("정상 상태가 아닌 회원은 로그인할 수 없다")
     void loginNotNormalMember() throws Exception {
         signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
-        jdbcTemplate.update("UPDATE member SET status = '99' WHERE login_id = ?", LOGIN_ID);
+        jdbcTemplate.update("UPDATE users SET status = '99' WHERE login_id = ?", LOGIN_ID);
 
         expectError(login(LOGIN_ID, PASSWORD), 401, "LOGIN_FAILED");
     }

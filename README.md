@@ -9,7 +9,7 @@
 | Java | 21 |
 | Spring Boot | 4.0.11 (Web MVC, Data JPA, Security, Validation) |
 | 빌드 | Gradle Kotlin DSL (Wrapper 포함) |
-| DB | PostgreSQL 17, Flyway |
+| DB | Oracle 26ai (팀 공용 Oracle Cloud DB), Flyway |
 | 인증 | JWT HS256 (Spring Security OAuth2 Resource Server) |
 | API 문서 | springdoc-openapi 3.0.3 |
 | 테스트 | JUnit, Testcontainers |
@@ -18,7 +18,7 @@ springdoc은 Spring Boot 버전에 맞춰야 합니다. 3.0.x가 Boot 4.0용이�
 
 ## 실행 방법
 
-JDK 21과 Docker가 필요합니다.
+JDK 21과 팀 공용 DB의 Wallet이 필요합니다.
 
 1. `.env.example`을 `.env`로 복사하고 `DB_PASSWORD`와 `JWT_SECRET`(32바이트 이상)을 채웁니다.
 
@@ -27,11 +27,7 @@ JDK 21과 Docker가 필요합니다.
    openssl rand -hex 32   # JWT_SECRET 값 생성 예
    ```
 
-2. DB를 띄웁니다.
-
-   ```bash
-   docker compose up -d
-   ```
+2. 팀에서 받은 Wallet을 `C:\wallet\Wallet_nexusfin`에 풉니다. 다른 위치에 두면 `.env`에 `DB_URL`을 지정합니다. Wallet과 비밀번호는 커밋하지 않습니다.
 
 3. 애플리케이션을 실행합니다. 테이블은 Flyway가 만듭니다.
 
@@ -43,7 +39,7 @@ JDK 21과 Docker가 필요합니다.
 
    회원가입 → 로그인 → 응답의 `accessToken`을 **Authorize**에 입력(`Bearer ` 없이 토큰만) → `/api/members/me` 호출
 
-DB 비밀번호는 볼륨이 처음 만들어질 때 정해집니다. 나중에 `.env`의 `DB_PASSWORD`만 바꾸면 접속이 실패합니다.
+공용 DB이므로 마이그레이션을 추가하거나 바꿀 때는 팀에 먼저 공유합니다. 애플리케이션을 실행하면 Flyway가 바로 적용합니다.
 
 ### 테스트
 
@@ -51,7 +47,7 @@ DB 비밀번호는 볼륨이 처음 만들어질 때 정해집니다. 나중에 
 ./gradlew build
 ```
 
-Testcontainers가 PostgreSQL을 따로 띄우므로 Docker만 켜져 있으면 됩니다. `.env`와 `docker compose`는 필요 없습니다.
+Testcontainers가 Oracle을 따로 띄우므로 Docker가 켜져 있어야 합니다. 공용 DB에는 접속하지 않습니다.
 
 ## API
 

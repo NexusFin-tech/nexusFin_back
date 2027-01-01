@@ -10,7 +10,7 @@ import jakarta.persistence.Table;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "member")
+@Table(name = "users")
 public class Member extends BaseTimeEntity {
 
     /** 회원상태 코드: 정상. 다른 코드가 확정되면 enum 으로 전환한다. */
@@ -18,7 +18,7 @@ public class Member extends BaseTimeEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "member_id")
+    @Column(name = "no")
     private Long id;
 
     @Column(name = "login_id", nullable = false, unique = true, length = 50)
@@ -39,13 +39,13 @@ public class Member extends BaseTimeEntity {
     @Column(name = "email", unique = true, length = 100)
     private String email;
 
-    @Column(name = "zip_code", length = 10)
+    @Column(name = "zipcode", length = 10)
     private String zipCode;
 
-    @Column(name = "address", length = 200)
+    @Column(name = "addr1", length = 200)
     private String address;
 
-    @Column(name = "address_detail", length = 200)
+    @Column(name = "addr2", length = 200)
     private String addressDetail;
 
     @Column(name = "status", nullable = false, length = 2)

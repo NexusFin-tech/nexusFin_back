@@ -1,13 +1,14 @@
 package com.loanproject.member.api;
 
+import com.loanproject.member.api.dto.MemberListItem;
 import com.loanproject.member.api.dto.MemberResponse;
 import com.loanproject.member.api.dto.SignupRequest;
 import com.loanproject.member.application.MemberService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
-import io.swagger.v3.oas.annotations.security.SecurityRequirements;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -29,8 +30,13 @@ public class MemberController {
         this.memberService = memberService;
     }
 
-    @Operation(summary = "회원가입")
-    @SecurityRequirements
+    @Operation(summary = "직원 목록 조회")
+    @GetMapping
+    public List<MemberListItem> list() {
+        return memberService.getMembers();
+    }
+
+    @Operation(summary = "직원 등록")
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public MemberResponse signup(@Valid @RequestBody SignupRequest request) {

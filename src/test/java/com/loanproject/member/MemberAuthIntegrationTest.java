@@ -3,6 +3,7 @@ package com.loanproject.member;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -113,7 +114,7 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     @Test
     @DisplayName("깨진 JSON 도 공통 에러 형식으로 400")
     void signupMalformedJson() throws Exception {
-        expectError(mockMvc.perform(post("/api/members")
+        expectError(mockMvc.perform(post("/api/members").with(jwt())
                 .contentType(MediaType.APPLICATION_JSON).content("{")), 400, "INVALID_INPUT");
     }
 
@@ -163,6 +164,28 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("토큰 없이 직원 등록과 목록 조회를 하면 401")
+    void membersWithoutToken() throws Exception {
+        expectError(mockMvc.perform(post("/api/members")
+                .contentType(MediaType.APPLICATION_JSON).content("{}")), 401, "UNAUTHORIZED");
+        expectError(mockMvc.perform(get("/api/members")), 401, "UNAUTHORIZED");
+    }
+
+    @Test
+    @DisplayName("직원 목록에는 비밀번호, 생년월일, 주소가 나오지 않는다")
+    void memberList() throws Exception {
+        signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
+
+        mockMvc.perform(get("/api/members").with(jwt()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].loginId").value(LOGIN_ID))
+                .andExpect(jsonPath("$[0].passwordHash").doesNotExist())
+                .andExpect(jsonPath("$[0].birthDate").doesNotExist())
+                .andExpect(jsonPath("$[0].address").doesNotExist());
+    }
+
+    @Test
     @DisplayName("위조되거나 만료된 토큰이면 401")
     void meWithInvalidToken() throws Exception {
         expectError(getMe("not.a.token"), 401, "UNAUTHORIZED");
@@ -186,7 +209,7 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     }
 
     private ResultActions signup(String loginId, String password, String email) throws Exception {
-        return mockMvc.perform(post("/api/members").contentType(MediaType.APPLICATION_JSON).content("""
+        return mockMvc.perform(post("/api/members").with(jwt()).contentType(MediaType.APPLICATION_JSON).content("""
                 {"loginId":"%s","password":"%s","name":"홍길동","phone":"010-1234-5678",
                  "birthDate":"1995-03-15","email":"%s"}
                 """.formatted(loginId, password, email)));

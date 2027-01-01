@@ -1,6 +1,6 @@
 # nexusFin_back
 
-여신(대출 신청·상환) 사이드 프로젝트의 백엔드입니다. 현재 범위는 회원가입, 로그인, 내 정보 조회입니다.
+여신(대출 신청·상환) 사이드 프로젝트의 백엔드입니다. 현재 범위는 로그인, 내 정보 조회, 직원 등록과 목록 조회입니다.
 
 ## 기술 스택
 
@@ -37,7 +37,7 @@ JDK 21과 팀 공용 DB의 Wallet이 필요합니다.
 
 4. Swagger에 접속합니다: <http://localhost:8080/swagger-ui.html>
 
-   회원가입 → 로그인 → 응답의 `accessToken`을 **Authorize**에 입력(`Bearer ` 없이 토큰만) → `/api/members/me` 호출
+   로그인 → 응답의 `accessToken`을 **Authorize**에 입력(`Bearer ` 없이 토큰만) → `/api/members/me` 호출
 
 공용 DB이므로 마이그레이션을 추가하거나 바꿀 때는 팀에 먼저 공유합니다. 애플리케이션을 실행하면 Flyway가 바로 적용합니다.
 
@@ -53,7 +53,8 @@ Testcontainers가 Oracle을 따로 띄우므로 Docker가 켜져 있어야 합�
 
 | 메서드 | 경로 | 인증 | 설명 |
 |---|---|---|---|
-| POST | `/api/members` | 불필요 | 회원가입 (201) |
+| GET | `/api/members` | JWT | 직원 목록 조회 |
+| POST | `/api/members` | JWT | 직원 등록 (201) |
 | POST | `/api/auth/login` | 불필요 | 로그인, Access Token 발급 (30분) |
 | GET | `/api/members/me` | JWT | 내 정보 조회 |
 

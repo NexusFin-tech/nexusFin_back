@@ -2,13 +2,16 @@ package com.loanproject.member.application;
 
 import com.loanproject.global.exception.BusinessException;
 import com.loanproject.global.exception.ErrorCode;
+import com.loanproject.member.api.dto.MemberListItem;
 import com.loanproject.member.api.dto.MemberResponse;
 import com.loanproject.member.api.dto.SignupRequest;
 import com.loanproject.member.domain.Member;
 import com.loanproject.member.domain.MemberRepository;
+import java.util.List;
 import java.util.Locale;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Sort;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -51,6 +54,10 @@ public class MemberService {
             // 동시 가입으로 위의 중복 검사를 통과한 경우 유니크 제약이 마지막으로 막는다.
             throw toDuplicateException(e);
         }
+    }
+
+    public List<MemberListItem> getMembers() {
+        return memberRepository.findAll(Sort.by("id")).stream().map(MemberListItem::from).toList();
     }
 
     public MemberResponse getMember(Long memberId) {

@@ -6,6 +6,7 @@ import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -186,6 +187,46 @@ class MemberAuthIntegrationTest extends IntegrationTest {
     }
 
     @Test
+    @DisplayName("비밀번호 변경: 현재 비밀번호가 틀리면 400, 맞으면 새 비밀번호로만 로그인된다")
+    void changePassword() throws Exception {
+        signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
+        String subject = String.valueOf(memberId());
+
+        expectError(changePassword(subject, "wrong12345", "newpass123"), 400, "PASSWORD_MISMATCH");
+        expectError(changePassword(subject, PASSWORD, "short1"), 400, "INVALID_INPUT");
+        changePassword(subject, PASSWORD, "newpass123").andExpect(status().isNoContent());
+
+        expectError(login(LOGIN_ID, PASSWORD), 401, "LOGIN_FAILED");
+        login(LOGIN_ID, "newpass123").andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("비밀번호 초기화: 응답으로 받은 임시 비밀번호로만 로그인된다")
+    void resetPassword() throws Exception {
+        signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
+
+        String body = mockMvc.perform(post("/api/members/" + memberId() + "/password-reset").with(jwt()))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
+
+        expectError(login(LOGIN_ID, PASSWORD), 401, "LOGIN_FAILED");
+        login(LOGIN_ID, JsonPath.read(body, "$.temporaryPassword")).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("직원 정보 수정: 내 이메일은 그대로 둘 수 있고 다른 직원의 이메일이면 409")
+    void updateMember() throws Exception {
+        signup(LOGIN_ID, PASSWORD, EMAIL).andExpect(status().isCreated());
+        signup("other1234", PASSWORD, "other@example.com").andExpect(status().isCreated());
+
+        updateMember(memberId(), EMAIL).andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("김철수"))
+                .andExpect(jsonPath("$.phone").value("01099998888"))
+                .andExpect(jsonPath("$.loginId").value(LOGIN_ID));
+        expectError(updateMember(memberId(), "other@example.com"), 409, "DUPLICATE_EMAIL");
+        expectError(updateMember(-1L, ""), 404, "MEMBER_NOT_FOUND");
+    }
+
+    @Test
     @DisplayName("위조되거나 만료된 토큰이면 401")
     void meWithInvalidToken() throws Exception {
         expectError(getMe("not.a.token"), 401, "UNAUTHORIZED");
@@ -219,6 +260,24 @@ class MemberAuthIntegrationTest extends IntegrationTest {
         return mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content("""
                 {"loginId":"%s","password":"%s"}
                 """.formatted(loginId, password)));
+    }
+
+    private Long memberId() {
+        return memberRepository.findByLoginId(LOGIN_ID).orElseThrow().getId();
+    }
+
+    private ResultActions changePassword(String subject, String current, String next) throws Exception {
+        return mockMvc.perform(put("/api/members/me/password").with(jwt().jwt(token -> token.subject(subject)))
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"currentPassword":"%s","newPassword":"%s"}
+                """.formatted(current, next)));
+    }
+
+    private ResultActions updateMember(Long memberId, String email) throws Exception {
+        return mockMvc.perform(put("/api/members/" + memberId).with(jwt())
+                .contentType(MediaType.APPLICATION_JSON).content("""
+                {"name":"김철수","phone":"010-9999-8888","email":"%s"}
+                """.formatted(email)));
     }
 
     private ResultActions getMe(String token) throws Exception {

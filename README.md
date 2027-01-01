@@ -57,6 +57,10 @@ Testcontainers가 Oracle을 따로 띄우므로 Docker가 켜져 있어야 합�
 | POST | `/api/members` | JWT | 직원 등록 (201) |
 | POST | `/api/auth/login` | 불필요 | 로그인, Access Token 발급 (30분) |
 | GET | `/api/members/me` | JWT | 내 정보 조회 |
+| PUT | `/api/members/me/password` | JWT | 내 비밀번호 변경 (204) |
+| GET | `/api/members/{memberId}` | JWT | 직원 정보 조회 |
+| PUT | `/api/members/{memberId}` | JWT | 직원 정보 수정 |
+| POST | `/api/members/{memberId}/password-reset` | JWT | 비밀번호 초기화, 임시 비밀번호 발급 |
 
 입력 규칙
 

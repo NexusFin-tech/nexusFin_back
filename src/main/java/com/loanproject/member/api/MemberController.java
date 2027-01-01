@@ -1,8 +1,11 @@
 package com.loanproject.member.api;
 
+import com.loanproject.member.api.dto.ChangePasswordRequest;
 import com.loanproject.member.api.dto.MemberListItem;
 import com.loanproject.member.api.dto.MemberResponse;
+import com.loanproject.member.api.dto.PasswordResetResponse;
 import com.loanproject.member.api.dto.SignupRequest;
+import com.loanproject.member.api.dto.UpdateMemberRequest;
 import com.loanproject.member.application.MemberService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
@@ -13,7 +16,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -47,5 +52,31 @@ public class MemberController {
     @GetMapping("/me")
     public MemberResponse me(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt) {
         return memberService.getMember(Long.valueOf(jwt.getSubject()));
+    }
+
+    @Operation(summary = "내 비밀번호 변경")
+    @PutMapping("/me/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void changePassword(@Parameter(hidden = true) @AuthenticationPrincipal Jwt jwt,
+                               @Valid @RequestBody ChangePasswordRequest request) {
+        memberService.changePassword(Long.valueOf(jwt.getSubject()), request);
+    }
+
+    @Operation(summary = "직원 정보 조회")
+    @GetMapping("/{memberId}")
+    public MemberResponse get(@PathVariable Long memberId) {
+        return memberService.getMember(memberId);
+    }
+
+    @Operation(summary = "직원 정보 수정", description = "보내지 않은 선택 항목은 비워진다.")
+    @PutMapping("/{memberId}")
+    public MemberResponse update(@PathVariable Long memberId, @Valid @RequestBody UpdateMemberRequest request) {
+        return memberService.updateMember(memberId, request);
+    }
+
+    @Operation(summary = "직원 비밀번호 초기화", description = "무작위 임시 비밀번호로 바꾸고 응답으로 한 번만 알려준다.")
+    @PostMapping("/{memberId}/password-reset")
+    public PasswordResetResponse resetPassword(@PathVariable Long memberId) {
+        return memberService.resetPassword(memberId);
     }
 }

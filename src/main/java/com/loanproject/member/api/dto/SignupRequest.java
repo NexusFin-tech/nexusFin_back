@@ -1,5 +1,6 @@
 package com.loanproject.member.api.dto;
 
+import com.loanproject.member.domain.PasswordPolicy;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
@@ -16,11 +17,9 @@ public record SignupRequest(
                 message = "아이디는 영문 소문자로 시작하는 4~20자의 영문 소문자, 숫자, 밑줄(_)이어야 합니다.")
         String loginId,
 
-        // BCrypt 는 72바이트까지만 처리하므로 ASCII 64자로 제한한다.
         @Schema(example = "password123")
         @NotNull(message = "비밀번호는 필수입니다.")
-        @Pattern(regexp = "^(?=.*[A-Za-z])(?=.*[0-9])[\\x21-\\x7E]{8,64}$",
-                message = "비밀번호는 영문과 숫자를 포함한 8~64자여야 하며 공백과 한글은 사용할 수 없습니다.")
+        @Pattern(regexp = PasswordPolicy.REGEX, message = PasswordPolicy.MESSAGE)
         String password,
 
         @Schema(example = "홍길동")

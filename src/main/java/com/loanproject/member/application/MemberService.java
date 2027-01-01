@@ -2,11 +2,15 @@ package com.loanproject.member.application;
 
 import com.loanproject.global.exception.BusinessException;
 import com.loanproject.global.exception.ErrorCode;
+import com.loanproject.member.api.dto.ChangePasswordRequest;
 import com.loanproject.member.api.dto.MemberListItem;
 import com.loanproject.member.api.dto.MemberResponse;
+import com.loanproject.member.api.dto.PasswordResetResponse;
 import com.loanproject.member.api.dto.SignupRequest;
+import com.loanproject.member.api.dto.UpdateMemberRequest;
 import com.loanproject.member.domain.Member;
 import com.loanproject.member.domain.MemberRepository;
+import com.loanproject.member.domain.PasswordPolicy;
 import java.util.List;
 import java.util.Locale;
 import org.hibernate.exception.ConstraintViolationException;
@@ -61,8 +65,45 @@ public class MemberService {
     }
 
     public MemberResponse getMember(Long memberId) {
+        return MemberResponse.from(findMember(memberId));
+    }
+
+    @Transactional
+    public MemberResponse updateMember(Long memberId, UpdateMemberRequest request) {
+        Member member = findMember(memberId);
+        String email = normalizeEmail(request.email());
+        if (email != null && memberRepository.existsByEmailAndIdNot(email, memberId)) {
+            throw new BusinessException(ErrorCode.DUPLICATE_EMAIL);
+        }
+        member.updateInfo(request.name(), request.phone().replace("-", ""), request.birthDate(), email,
+                request.zipCode(), request.address(), request.addressDetail());
+        try {
+            return MemberResponse.from(memberRepository.saveAndFlush(member));
+        } catch (DataIntegrityViolationException e) {
+            throw toDuplicateException(e);
+        }
+    }
+
+    @Transactional
+    public void changePassword(Long memberId, ChangePasswordRequest request) {
+        Member member = findMember(memberId);
+        if (!passwordEncoder.matches(request.currentPassword(), member.getPasswordHash())) {
+            throw new BusinessException(ErrorCode.PASSWORD_MISMATCH);
+        }
+        member.changePasswordHash(passwordEncoder.encode(request.newPassword()));
+    }
+
+    // TODO: 권한 구분이 생기면 관리자만 호출할 수 있게 제한한다. 지금은 로그인한 직원이면 누구나 가능하다.
+    @Transactional
+    public PasswordResetResponse resetPassword(Long memberId) {
+        Member member = findMember(memberId);
+        String temporaryPassword = PasswordPolicy.generateTemporary();
+        member.changePasswordHash(passwordEncoder.encode(temporaryPassword));
+        return new PasswordResetResponse(temporaryPassword);
+    }
+
+    private Member findMember(Long memberId) {
         return memberRepository.findById(memberId)
-                .map(MemberResponse::from)
                 .orElseThrow(() -> new BusinessException(ErrorCode.MEMBER_NOT_FOUND));
     }
 

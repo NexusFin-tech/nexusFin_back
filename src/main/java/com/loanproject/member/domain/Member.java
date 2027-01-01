@@ -68,6 +68,21 @@ public class Member extends BaseTimeEntity {
         this.status = STATUS_NORMAL;
     }
 
+    public void updateInfo(String name, String phone, LocalDate birthDate, String email,
+                           String zipCode, String address, String addressDetail) {
+        this.name = name;
+        this.phone = phone;
+        this.birthDate = birthDate;
+        this.email = email;
+        this.zipCode = zipCode;
+        this.address = address;
+        this.addressDetail = addressDetail;
+    }
+
+    public void changePasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
     public boolean isNormal() {
         return STATUS_NORMAL.equals(status);
     }

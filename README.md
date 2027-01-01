@@ -62,6 +62,28 @@ Testcontainers가 Oracle을 따로 띄우므로 Docker가 켜져 있어야 합�
 | GET | `/api/members/{memberId}` | JWT | 직원 정보 조회 |
 | PUT | `/api/members/{memberId}` | JWT | 직원 정보 수정 |
 | POST | `/api/members/{memberId}/password-reset` | JWT | 비밀번호 초기화, 임시 비밀번호 발급 |
+| GET | `/api/loans` | JWT | 채권 목록 조회 |
+| GET | `/api/customers` | JWT | 고객 목록 조회 |
+| GET | `/api/menus` | JWT | 내가 쓸 수 있는 메뉴 조회 |
+| GET | `/api/menus/all` | JWT | 전체 메뉴 조회 (숨긴 메뉴 포함) |
+| POST | `/api/menus` | JWT | 메뉴 등록 (201) |
+| PUT | `/api/menus/{menuId}` | JWT | 메뉴 수정 |
+| PUT | `/api/menus/order` | JWT | 메뉴 순서 변경 (204) |
+| DELETE | `/api/menus/{menuId}` | JWT | 메뉴 삭제 (204) |
+| GET | `/api/menu-permissions` | JWT | 메뉴별 권한 조회 |
+| PUT | `/api/menu-permissions/{menuId}` | JWT | 메뉴 권한 변경 |
+| GET | `/api/organizations` | JWT | 조직 목록 조회 |
+| POST | `/api/organizations` | JWT | 조직 등록 (201) |
+| PUT | `/api/organizations/{orgId}` | JWT | 조직 수정 |
+| PUT | `/api/organizations/{orgId}/members` | JWT | 소속 직원 변경 |
+| DELETE | `/api/organizations/{orgId}` | JWT | 조직 삭제 (204) |
+
+메뉴 권한
+
+- 메뉴마다 전체 직원, 또는 지정한 조직과 직원만 쓸 수 있게 정합니다. 조직에 준 권한은 하위 조직에도 적용됩니다.
+- 소메뉴는 대메뉴 권한도 있어야 쓸 수 있습니다. 숨긴 메뉴는 아무도 쓸 수 없습니다.
+- `admin` 계정은 권한과 관계없이 모든 메뉴를 씁니다.
+- 새 API 에는 `@PreAuthorize("@menuAccess.allows(authentication.name, '화면 주소')")` 를 붙입니다. 권한이 없으면 403입니다.
 
 입력 규칙
 
@@ -86,6 +108,10 @@ com.loanproject
 │   ├── api            컨트롤러, dto
 │   ├── application    서비스
 │   └── domain         엔티티, 리포지토리
+├── customer           고객 (cust_info)
+├── loan               계약, 채권 (loan_info)
+├── menu               메뉴 (menu_info)
+├── organization       조직 (org_info)
 └── global
     ├── common         BaseTimeEntity
     ├── config         JPA, OpenAPI 설정
@@ -93,7 +119,7 @@ com.loanproject
     └── security       Security 설정, JWT
 ```
 
-`loan`, `repayment`, `legal`도 같은 구조로 추가할 예정입니다.
+`customer`, `loan`, `menu`, `organization`은 `member`와 같은 구조입니다. `repayment`, `legal`도 같은 구조로 추가할 예정입니다.
 
 ## 설계 원칙
 

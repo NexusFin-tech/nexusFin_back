@@ -145,7 +145,7 @@ class MemberAuthIntegrationTest extends IntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.accessToken").isNotEmpty())
                 .andExpect(jsonPath("$.tokenType").value("Bearer"))
-                .andExpect(jsonPath("$.expiresIn").value(1800))
+                .andExpect(jsonPath("$.expiresIn").value(10800))
                 .andReturn().getResponse().getContentAsString();
 
         getMe(JsonPath.read(body, "$.accessToken"))

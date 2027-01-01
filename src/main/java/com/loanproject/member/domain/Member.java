@@ -16,6 +16,9 @@ public class Member extends BaseTimeEntity {
     /** 회원상태 코드: 정상. 다른 코드가 확정되면 enum 으로 전환한다. */
     public static final String STATUS_NORMAL = "01";
 
+    /** 처음 만든 관리자 계정. 메뉴 권한을 잘못 설정해도 되돌릴 수 있도록 항상 모든 메뉴를 쓸 수 있다. */
+    private static final String ADMIN_LOGIN_ID = "admin";
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "no")
@@ -81,6 +84,10 @@ public class Member extends BaseTimeEntity {
 
     public void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
+    }
+
+    public boolean isAdmin() {
+        return ADMIN_LOGIN_ID.equals(loginId);
     }
 
     public boolean isNormal() {

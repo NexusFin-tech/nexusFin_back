@@ -11,6 +11,7 @@ import com.loanproject.member.api.dto.UpdateMemberRequest;
 import com.loanproject.member.domain.Member;
 import com.loanproject.member.domain.MemberRepository;
 import com.loanproject.member.domain.PasswordPolicy;
+import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
 import org.hibernate.exception.ConstraintViolationException;
@@ -68,6 +69,14 @@ public class MemberService {
         return MemberResponse.from(findMember(memberId));
     }
 
+    public boolean isAdmin(Long memberId) {
+        return memberRepository.findById(memberId).filter(Member::isAdmin).isPresent();
+    }
+
+    public boolean existsAll(Collection<Long> memberIds) {
+        return memberRepository.findAllById(memberIds).size() == memberIds.size();
+    }
+
     @Transactional
     public MemberResponse updateMember(Long memberId, UpdateMemberRequest request) {
         Member member = findMember(memberId);
@@ -93,7 +102,6 @@ public class MemberService {
         member.changePasswordHash(passwordEncoder.encode(request.newPassword()));
     }
 
-    // TODO: 권한 구분이 생기면 관리자만 호출할 수 있게 제한한다. 지금은 로그인한 직원이면 누구나 가능하다.
     @Transactional
     public PasswordResetResponse resetPassword(Long memberId) {
         Member member = findMember(memberId);

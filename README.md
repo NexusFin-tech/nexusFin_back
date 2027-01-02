@@ -63,6 +63,7 @@ Testcontainers가 Oracle을 따로 띄우므로 Docker가 켜져 있어야 합�
 | PUT | `/api/members/{memberId}` | JWT | 직원 정보 수정 |
 | POST | `/api/members/{memberId}/password-reset` | JWT | 비밀번호 초기화, 임시 비밀번호 발급 |
 | GET | `/api/loans` | JWT | 채권 목록 조회 |
+| GET | `/api/loans/{loanId}` | JWT | 채권 상세 조회 (고객, 신청, 거래원장, 법착 포함) |
 | GET | `/api/customers` | JWT | 고객 목록 조회 |
 | GET | `/api/menus` | JWT | 내가 쓸 수 있는 메뉴 조회 |
 | GET | `/api/menus/all` | JWT | 전체 메뉴 조회 (숨긴 메뉴 포함) |
@@ -110,6 +111,8 @@ com.loanproject
 │   └── domain         엔티티, 리포지토리
 ├── customer           고객 (cust_info)
 ├── loan               계약, 채권 (loan_info)
+├── legal              법착 (loan_info_law)
+├── repayment          거래원장 (loan_info_trade)
 ├── menu               메뉴 (menu_info)
 ├── organization       조직 (org_info)
 └── global
@@ -119,7 +122,7 @@ com.loanproject
     └── security       Security 설정, JWT
 ```
 
-`customer`, `loan`, `menu`, `organization`은 `member`와 같은 구조입니다. `repayment`, `legal`도 같은 구조로 추가할 예정입니다.
+`customer`, `loan`, `menu`, `organization`, `repayment`, `legal`은 `member`와 같은 구조입니다.
 
 ## 설계 원칙
 

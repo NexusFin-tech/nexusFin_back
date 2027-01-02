@@ -10,7 +10,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-/** 계약(채권). 지금은 목록 조회에 필요한 항목만 매핑한다. */
+/** 계약(채권). 지금은 조회만 한다. */
 @Entity
 @Table(name = "loan_info")
 public class Loan {
@@ -49,6 +49,33 @@ public class Loan {
 
     @Column(name = "status", length = 2)
     private String status;
+
+    @Column(name = "loan_app_no")
+    private Long applicationId;
+
+    @Column(name = "overdue_rate", precision = 5, scale = 3)
+    private BigDecimal overdueRate;
+
+    @Column(name = "contract_date")
+    private LocalDate contractDate;
+
+    @Column(name = "bank_code", length = 10)
+    private String bankCode;
+
+    @Column(name = "account_no", length = 255)
+    private String accountNo;
+
+    @Column(name = "save_time", nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    @Column(name = "update_time")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "save_id")
+    private Long createdBy;
+
+    @Column(name = "update_id")
+    private Long updatedBy;
 
     @Column(name = "del_time")
     private LocalDateTime deletedAt;
@@ -98,5 +125,41 @@ public class Loan {
 
     public String getStatus() {
         return status;
+    }
+
+    public Long getApplicationId() {
+        return applicationId;
+    }
+
+    public BigDecimal getOverdueRate() {
+        return overdueRate;
+    }
+
+    public LocalDate getContractDate() {
+        return contractDate;
+    }
+
+    public String getBankCode() {
+        return bankCode;
+    }
+
+    public String getAccountNo() {
+        return accountNo;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public Long getUpdatedBy() {
+        return updatedBy;
     }
 }

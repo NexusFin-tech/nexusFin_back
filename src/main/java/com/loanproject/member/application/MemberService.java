@@ -14,6 +14,8 @@ import com.loanproject.member.domain.PasswordPolicy;
 import java.util.Collection;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.hibernate.exception.ConstraintViolationException;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Sort;
@@ -71,6 +73,12 @@ public class MemberService {
 
     public boolean isAdmin(Long memberId) {
         return memberRepository.findById(memberId).filter(Member::isAdmin).isPresent();
+    }
+
+    /** 화면에 직원번호 대신 이름을 보여 줄 때 쓴다. */
+    public Map<Long, String> getNames(Collection<Long> memberIds) {
+        return memberRepository.findAllById(memberIds).stream()
+                .collect(Collectors.toMap(Member::getId, Member::getName));
     }
 
     public boolean existsAll(Collection<Long> memberIds) {

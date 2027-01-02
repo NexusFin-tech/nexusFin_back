@@ -40,6 +40,21 @@ public class Customer {
     @Column(name = "save_time", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 
+    @Column(name = "zipcode", length = 10)
+    private String zipCode;
+
+    @Column(name = "addr2", length = 200)
+    private String addressDetail;
+
+    @Column(name = "update_time")
+    private LocalDateTime updatedAt;
+
+    @Column(name = "save_id")
+    private Long createdBy;
+
+    @Column(name = "update_id")
+    private Long updatedBy;
+
     @Column(name = "del_time")
     private LocalDateTime deletedAt;
 
@@ -76,5 +91,25 @@ public class Customer {
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
+    }
+
+    public String getZipCode() {
+        return zipCode;
+    }
+
+    public String getAddressDetail() {
+        return addressDetail;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public Long getCreatedBy() {
+        return createdBy;
+    }
+
+    public Long getUpdatedBy() {
+        return updatedBy;
     }
 }
